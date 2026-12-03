@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://curl-legacy-backports.dont-stop-me-now.com/sitemap.xml

@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-12-03T14:49:13Z",
+  "generator": {
+    "apt_repo": "2026.12.02.1314",
+    "deb_utils": "2026.12.02.1314"
+  },
+  "openpgp_fingerprint": "8DDAA69FDE6C2B8A76D1EEBC6C9703C987E8BE47",
+  "key_gpg_sha256": "f48f48984ec7baafb4ca0156c9fe9f9b800e7ede809ec72acb6d19d3e33ebd02",
+  "key_asc_sha256": "d7f3f0da42ddedc9c8b162523a2f893e838877f5a7d138b191c867c39dee47a5",
+  "suite": "legacy",
+  "component": "main",
+  "packages": [
+    {
+      "package": "curl-legacy-static",
+      "version": "8.18.0-1~amaxcz.20261203.1448",
+      "architecture": "amd64",
+      "filename": "pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261203.1448_amd64.deb",
+      "size": 3282126,
+      "sha256": "eddc78ef40f36b96ba685ac4b3e2ebbcb68b7007fa815bc9c4cdc7692c4e97e5"
+    },
+    {
+      "package": "curl-legacy-static",
+      "version": "8.18.0-1~amaxcz.20261203.1427",
+      "architecture": "amd64",
+      "filename": "pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261203.1427_amd64.deb",
+      "size": 3282126,
+      "sha256": "31fa1644819b509ae64769a15bfba4d578f4274ae38df72f1882be35e426e9a4"
+    }
+  ]
+}
