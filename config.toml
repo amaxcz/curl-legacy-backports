@@ -1,0 +1,33 @@
+# Package metadata, build profile, and APT settings for curl-legacy-static.
+[package]
+name = "curl-legacy-static"
+maintainer = "amaxcz <amaxcz@users.noreply.github.com>"
+version_suffix = "amaxcz"
+# Append UTC build timestamp (.YYYYMMDD.HHMM) so rebuilds sort strictly newer in dpkg
+# even when upstream/Ubuntu curl version is unchanged (e.g., OpenSSL/musl/cacert security updates).
+append_timestamp = true
+section = "web"
+priority = "optional"
+architecture = "amd64"
+# LZMA preset (0..9) for data.tar.xz.
+xz_preset = 6
+
+[build]
+# Strict x86-64-v1 baseline for Debian 7 / Ubuntu 12.04 era CPUs (no AVX/AVX2/SSE4.2)
+# with stack-smashing, stack-clash, and zero-initialized stack variable hardening.
+cpu_flags = "-O2 -march=x86-64 -mtune=generic -fstack-protector-strong -fstack-clash-protection -ftrivial-auto-var-init=zero"
+
+# Classic APT repository settings published to GitHub Pages (gh-pages branch).
+[apt]
+suite = "legacy"
+component = "main"
+architectures = ["amd64"]
+origin = "curl-legacy-backports"
+label = "Curl Legacy Backports"
+description = "Static, Ubuntu-patched curl for legacy Debian and Ubuntu: musl, OpenSSL 3.5, TLS 1.3, HTTP/2, HTTP/3 (QUIC), zstd, Brotli, c-ares, libpsl, IDN, and SFTP/SCP on x86-64-v1."
+base_url = "http://curl-legacy-backports.dont-stop-me-now.com"
+homepage = "https://github.com/amaxcz/curl-legacy-backports"
+portal_url = "https://dont-stop-me-now.com/"
+author = "Aleksey Maximov"
+author_url = "https://github.com/amaxcz"
+keep_versions = 2
