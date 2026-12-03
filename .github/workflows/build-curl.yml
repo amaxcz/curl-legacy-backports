@@ -1,0 +1,214 @@
+name: Build & Publish Static Curl
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish built .deb to gh-pages APT repository (requires GPG_PRIVATE_KEY secret)"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: curl-apt-publish
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:26.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore musl and sysroot cache
+        id: cache-sysroot
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            work/musl
+            work/sysroot
+          key: ${{ runner.os }}-sysroot-${{ hashFiles('sources.lock', 'config.toml') }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-sysroot-${{ hashFiles('sources.lock', 'config.toml') }}-
+
+      - name: Enable deb-src and install build toolchain
+        run: |
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          fi
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            autoconf \
+            automake \
+            autopoint \
+            binutils \
+            build-essential \
+            ca-certificates \
+            cmake \
+            curl \
+            debhelper \
+            dpkg-dev \
+            gengetopt \
+            gettext \
+            git \
+            gnulib \
+            gperf \
+            gpg \
+            gpgv \
+            gtk-doc-tools \
+            libtool \
+            meson \
+            ninja-build \
+            patch \
+            perl \
+            pkg-config \
+            publicsuffix \
+            python3
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build static musl + libraries + curl
+        run: python3 scripts/build_static.py --skip-apt-update
+
+      - name: Save musl and sysroot cache
+        if: always() && (steps.cache-sysroot.outputs.cache-hit != 'true')
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            work/musl
+            work/sysroot
+          key: ${{ runner.os }}-sysroot-${{ hashFiles('sources.lock', 'config.toml') }}-${{ github.run_id }}
+
+      - name: Package .deb
+        run: python3 scripts/package_deb.py
+
+      - name: Verify .deb structure
+        run: |
+          deb=$(ls work/dist/curl-legacy-static_*.deb)
+          dpkg-deb -I "$deb"
+          dpkg-deb -c "$deb"
+
+      - name: Install .deb and run functional tests
+        run: |
+          deb=$(ls work/dist/curl-legacy-static_*.deb)
+          dpkg -i "$deb"
+          /usr/bin/curl --version
+          if ldd /usr/bin/curl 2>&1 | grep -qvE "not a dynamic executable|statically linked"; then
+            echo "ERROR: /usr/bin/curl is not statically linked!"
+            exit 1
+          fi
+
+          ver_out=$(/usr/bin/curl --version)
+          for token in OpenSSL zlib zstd brotli nghttp2 nghttp3 ngtcp2 c-ares libidn2 libpsl libssh2 HTTP2 HTTP3; do
+            echo "$ver_out" | grep -qi "$token" || { echo "Missing feature in curl --version: $token"; exit 1; }
+          done
+
+          /usr/bin/curl -fsSL --http2 -o /dev/null https://example.com
+
+      - name: Test migration over stock Ubuntu curl
+        run: |
+          deb=$(ls work/dist/curl-legacy-static_*.deb)
+          dpkg -r curl-legacy-static
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl
+          DEBIAN_FRONTEND=noninteractive apt-get install -y "./$deb"
+          /usr/bin/curl --version
+
+      - name: Upload .deb package and curl -V
+        uses: actions/upload-artifact@v4
+        with:
+          name: curl-legacy-static-amd64
+          path: |
+            work/dist/*.deb
+            work/dist/curl-V.txt
+          retention-days: 7
+
+  publish:
+    needs: [build]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download built .deb package
+        uses: actions/download-artifact@v4
+        with:
+          name: curl-legacy-static-amd64
+          path: new_debs
+
+      - name: Fetch existing gh-pages pool and publish signed APT repository
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          mkdir -p old_pages/pool
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages --depth=1
+            git archive FETCH_HEAD | tar -x -C old_pages
+          fi
+
+          : "${GPG_PRIVATE_KEY:?GPG_PRIVATE_KEY secret is required to publish official repository}"
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          key_id=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+
+          python3 apt_repo.py \
+            --config config.toml \
+            --input-dir new_debs \
+            --input-dir old_pages/pool \
+            --output-dir gh_pages_out \
+            --gpg-key-id "$key_id" \
+            --gpg-passphrase-env GPG_PASSPHRASE
+
+          apt_base_url=$(python3 -c 'import tomllib; print(tomllib.load(open("config.toml","rb"))["apt"]["base_url"].rstrip("/"))')
+          apt_host=$(printf '%s\n' "$apt_base_url" | sed -E 's#^https?://([^/:]+).*#\1#')
+          case "$apt_host" in
+            ""|*.github.io) ;;
+            *) printf '%s\n' "$apt_host" > gh_pages_out/CNAME ;;
+          esac
+
+          cd gh_pages_out
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update APT repository ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin gh-pages
+
+      - name: Smoke-check published endpoints
+        if: success()
+        run: |
+          apt_base_url=$(python3 -c 'import tomllib; print(tomllib.load(open("config.toml","rb"))["apt"]["base_url"].rstrip("/"))')
+          apt_suite=$(python3 -c 'import tomllib; print(tomllib.load(open("config.toml","rb"))["apt"]["suite"])')
+          https_base="https://${apt_base_url#http://}"
+          https_base="${https_base#https://}"
+          https_base="https://$https_base"
+          for path in "/dists/${apt_suite}/InRelease" "/releases.json" "/"; do
+            ok=0
+            for attempt in 1 2 3; do
+              if curl -fsSI --max-time 15 "${https_base}${path}" >/dev/null 2>&1; then
+                echo "OK: ${https_base}${path}"
+                ok=1
+                break
+              fi
+              sleep 10
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "::warning::${https_base}${path} did not respond after 3 attempts."
+            fi
+          done
