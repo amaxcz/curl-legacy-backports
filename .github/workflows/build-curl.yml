@@ -217,7 +217,7 @@ jobs:
             echo "This release provides Ubuntu-patched Curl ${upstream_ver} statically linked against \`musl\`, \`OpenSSL 3.5\`, \`zlib\`, \`zstd\`, \`brotli\`, \`nghttp2\` (HTTP/2), \`nghttp3\` + \`ngtcp2\` (HTTP/3), \`c-ares\`, \`libpsl\`, \`libidn2\`, and \`libssh2\` (SFTP), with an embedded Mozilla CA bundle and fallback to client system CA certificates."
             echo ""
             if [ -f new_debs/debian-changelog.txt ]; then
-              echo "## Debian Changelog"
+              echo "## Changelog"
               echo ""
               echo '```text'
               cat new_debs/debian-changelog.txt
