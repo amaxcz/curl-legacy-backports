@@ -698,6 +698,17 @@ def main() -> int:
     curl_v = subprocess.run([str(out_bin), "-V"], text=True, capture_output=True, check=True)
     (dist / "curl-V.txt").write_text(curl_v.stdout + curl_v.stderr, encoding="utf-8")
     print((dist / "curl-V.txt").read_text(encoding="utf-8"), flush=True)
+
+    changelog_path = ubuntu_srcs["curl"] / "debian" / "changelog"
+    if changelog_path.is_file():
+        ch_lines = changelog_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        entry: list[str] = []
+        for idx, line in enumerate(ch_lines):
+            if idx > 0 and re.match(r"^[a-z0-9][a-z0-9+.-]*\s+\([^)]+\)\s+\S+;\s+urgency=", line):
+                break
+            entry.append(line)
+        (dist / "debian-changelog.txt").write_text("\n".join(entry).strip() + "\n", encoding="utf-8")
+
     return 0
 
 

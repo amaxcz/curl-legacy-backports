@@ -1,6 +1,9 @@
 name: Resolve Upstream Sources
 
 on:
+  schedule:
+    # Check twice daily (04:17 and 16:17 UTC) for Ubuntu resolute security/CA updates.
+    - cron: "17 4,16 * * *"
   workflow_dispatch:
 
 env:
@@ -52,7 +55,7 @@ jobs:
           import json, os, urllib.request
           req = urllib.request.Request(
               "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/actions/workflows/build-curl.yml/dispatches",
-              data=json.dumps({"ref": "main"}).encode(),
+              data=json.dumps({"ref": "main", "inputs": {"publish": "true"}}).encode(),
               headers={
                   "Authorization": "Bearer " + os.environ["GH_TOKEN"],
                   "Accept": "application/vnd.github+json",

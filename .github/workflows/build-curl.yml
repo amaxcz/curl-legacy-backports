@@ -132,6 +132,7 @@ jobs:
           path: |
             work/dist/*.deb
             work/dist/curl-V.txt
+            work/dist/debian-changelog.txt
           retention-days: 7
 
   publish:
@@ -189,6 +190,59 @@ jobs:
           git commit -m "Update APT repository ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push --force origin gh-pages
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          deb=$(ls new_debs/curl-legacy-static_*.deb | head -n 1)
+          base=$(basename "$deb")
+          deb_ver=$(printf '%s\n' "$base" | sed -E 's/^curl-legacy-static_(.+)_amd64\.deb$/\1/')
+          upstream_ver=$(printf '%s\n' "$deb_ver" | cut -d- -f1)
+          ts=$(printf '%s\n' "$deb_ver" | grep -oE '[0-9]{8}\.[0-9]{4}$' || date -u +%Y%m%d.%H%M)
+          tag="v${upstream_ver}-legacy.${ts}"
+          title="Curl Legacy Backports ${deb_ver}"
+          sha256=$(sha256sum "$deb" | awk '{print $1}')
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; skipping."
+            exit 0
+          fi
+
+          {
+            echo "# Curl Legacy Backports"
+            echo ""
+            echo "Package version: \`${deb_ver}\` for \`amd64\`."
+            echo ""
+            echo "This release provides Ubuntu-patched Curl ${upstream_ver} statically linked against \`musl\`, \`OpenSSL 3.5\`, \`zlib\`, \`zstd\`, \`brotli\`, \`nghttp2\` (HTTP/2), \`nghttp3\` + \`ngtcp2\` (HTTP/3), \`c-ares\`, \`libpsl\`, \`libidn2\`, and \`libssh2\` (SFTP), with an embedded Mozilla CA bundle and fallback to client system CA certificates."
+            echo ""
+            if [ -f new_debs/debian-changelog.txt ]; then
+              echo "## Debian Changelog"
+              echo ""
+              echo '```text'
+              cat new_debs/debian-changelog.txt
+              echo '```'
+              echo ""
+            fi
+            echo "## Verification"
+            echo ""
+            echo "- [Build, functional tests, and APT publication](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+            echo "- [Project documentation](${{ github.server_url }}/${{ github.repository }}#readme)"
+            echo ""
+            echo "SHA-256 of the package: \`${sha256}\`."
+            echo ""
+            echo "## Install"
+            echo ""
+            echo '```sh'
+            echo "apt-get update"
+            echo "apt-get install 'curl-legacy-static=${deb_ver}'"
+            echo '```'
+          } > release_notes.md
+
+          gh release create "$tag" \
+            --title "$title" \
+            --notes-file release_notes.md \
+            "$deb"
 
       - name: Smoke-check published endpoints
         if: success()
