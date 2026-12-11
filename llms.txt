@@ -1,0 +1,22 @@
+# Curl Legacy Backports
+
+> Fresh kitties. Just a curl away.
+> Current Ubuntu-patched Curl statically linked with musl, OpenSSL 3.5, HTTP/2, HTTP/3, zstd, brotli, c-ares, libpsl, libidn2, and libssh2 for legacy Debian (7-11),
+> Ubuntu (12.04-20.04), and Linux Mint — without upgrading glibc, OpenSSL, or the underlying OS.
+
+## Key Facts
+- Package: curl-legacy-static (Architecture: amd64; Provides/Conflicts/Replaces: curl).
+- Sources: Ubuntu 26.04 LTS (resolute) patched curl + musl, OpenSSL, zlib, zstd, brotli, nghttp2, nghttp3, ngtcp2, c-ares, libpsl, libidn2, libssh2, and curl.se Mozilla CA bundle.
+- Format: control.tar.gz + data.tar.xz (dpkg >= 1.16), RSA-4096 GPG signed APT repo.
+- Plain HTTP endpoint: http://curl-legacy-backports.dont-stop-me-now.com/
+- HTTPS endpoint: https://curl-legacy-backports.dont-stop-me-now.com/
+- Source code & documentation: https://github.com/amaxcz/curl-legacy-backports
+- Machine-readable release manifest: https://curl-legacy-backports.dont-stop-me-now.com/releases.json
+- OpenPGP RSA-4096 fingerprint: 8DDAA69FDE6C2B8A76D1EEBC6C9703C987E8BE47
+- key.gpg SHA-256: f48f48984ec7baafb4ca0156c9fe9f9b800e7ede809ec72acb6d19d3e33ebd02
+- key.asc SHA-256: d7f3f0da42ddedc9c8b162523a2f893e838877f5a7d138b191c867c39dee47a5
+- Last repository build: 2026-12-11T08:14:08Z
+
+## Published Packages
+- curl-legacy-static (8.18.0-1~amaxcz.20261211.0813, amd64, 3281642 bytes): https://curl-legacy-backports.dont-stop-me-now.com/pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261211.0813_amd64.deb | sha256=54d048c0c21cec94226ccbda461f6c93f5a117120cb06a9781180682937e6842
+- curl-legacy-static (8.18.0-1~amaxcz.20261210.1015, amd64, 3282126 bytes): https://curl-legacy-backports.dont-stop-me-now.com/pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261210.1015_amd64.deb | sha256=c1599efff68c0d2636cf4d8fe456f6bc3b9b0bbfea25a10bd24bdc4bbc66aed3

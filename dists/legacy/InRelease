@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: curl-legacy-backports
+Label: Curl Legacy Backports
+Suite: legacy
+Codename: legacy
+Date: Fri, 11 Dec 2026 08:14:08 GMT
+Architectures: amd64
+Components: main
+Description: Static, Ubuntu-patched curl for legacy Debian and Ubuntu: musl, OpenSSL 3.5, TLS 1.3, HTTP/2, HTTP/3 (QUIC), zstd, Brotli, c-ares, libpsl, IDN, and SFTP/SCP on x86-64-v1.
+MD5Sum:
+ 90292cb09237c238795ab4d79ca40dc0             1943 main/binary-amd64/Packages
+ 17f08dddf37b70564a0e0311e0c39051              750 main/binary-amd64/Packages.gz
+ 99c15e774b369d5b264952f357314fd0              812 main/binary-amd64/Packages.xz
+ c547a38187cb0de768471c0a6573043a              111 main/binary-amd64/Release
+SHA1:
+ 2d2fc50609821bc73a77f826984c9e80a9fb7cb7             1943 main/binary-amd64/Packages
+ 29d6948ecf492a5325d2c3a6609d71095aa00b9a              750 main/binary-amd64/Packages.gz
+ 46b5d5f7cdcaa8fde834ae4d625b33caf7be6eac              812 main/binary-amd64/Packages.xz
+ ed246d8744b07ff22337fcd119e400896f443c6f              111 main/binary-amd64/Release
+SHA256:
+ cf172a2d458c67fdb7025de980420608854a57ba92dfd609b16bafd1b20e91d8             1943 main/binary-amd64/Packages
+ b6b4358384cd0c6522269763b1eeae49e9fe5bd7359e6aa23296f4cb759bc92b              750 main/binary-amd64/Packages.gz
+ 1bd3c38c583f953e4baeb88e0a1e2e2ef3878e39cd505b5798bd18ecc3c6b429              812 main/binary-amd64/Packages.xz
+ e50a76c484c0d8782f7166fb8823dd1131726dea17e259a9d308b6a27406203a              111 main/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEjdqmn95sK4p20e68bJcDyYfovkcFAmsbsNAACgkQbJcDyYfo
+vkddcQ/9GGp9qtmzmyUmaQQHtKfgGlotTdvL+zHp4Rq5kiAjxLdg5fht/FKLHD3n
++8xL+K903eObDT7l/i4nJ1aZTtoij4FR1ZzTGmarU77gbFmgT2HNoGAsY1XWW8sc
+4lJQDjtFtvgrgKlV3vq3H0ir5C4/fdpKsWmYq9FpyZj/0kggvnLZZ0Aot6Sin4o8
+594NFvGpIIW2mQ8lVafxjO8pG+Dbx8FkSVa8Umt0dZe2LvRenVwF4Ib9DohZ7uva
+/9CLlTfRQCM3te7s6zPR6Brn8PvLMH7O9M704Fl66ALATx4IXCkbUHLlWuNUa+7e
+K3XlMmIfEkhK5xGdaVQgQFhGwMUkLWzcJERp0KksB2CSia1zQWPD9kLgV4yI/1Mc
+hQJKv4UEGgtLvZrComvSlmgNPZLa3EHCCnFsgREOxJliiQ8A1K3LLDH8JveYQVf3
+2tibvTMML1Q+wgKJMCaCLd+4BAleEMqrVSTQkDKGI2cRtulOKjnz4NnASbiDdBDv
+GK44TX+e4Q433yYBGC0lgY8xosHlvEmt7dv7UWzVqvdoCx7RCT8upmIM5jisj/N9
+acL8sUxUDzr+qOZ422v7G6uLP+edSoB684aEOmFWXnYYF/RW3FzwwvmYBp/CzAbK
+AN16scrjHkx0EsIHDvpaaXDhpoR3VaSEV/RYWvgWqrjc1tsnCvg=
+=3EQ/
+-----END PGP SIGNATURE-----

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Aleksey Maximov">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Curl Legacy Backports — Static Curl for Legacy Debian, Ubuntu &amp; Mint</title>
+<meta name="description" content="Modern, statically linked curl for legacy Debian (7-11), Ubuntu (12.04-20.04), and Linux Mint, with TLS 1.3, HTTP/2, HTTP/3 (QUIC), zstd, brotli, SFTP, async DNS, IDN2, and embedded Mozilla CA roots.">
+<meta name="keywords" content="curl, curl-legacy-static, Debian 7 Wheezy, Debian 8 Jessie, Debian 9 Stretch, Debian 10 Buster, Debian 11 Bullseye, Ubuntu 12.04 Precise, Ubuntu 14.04 Trusty, Ubuntu 16.04 Xenial, Ubuntu 18.04 Bionic, Ubuntu 20.04 Focal, Linux Mint, musl, OpenSSL 3.5, HTTP/2, HTTP/3, QUIC, TLS 1.3, zstd, brotli, libssh2, c-ares, APT repository">
+<link rel="canonical" href="https://curl-legacy-backports.dont-stop-me-now.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Curl Legacy Backports">
+<meta property="og:title" content="Curl Legacy Backports — Static Curl for Legacy Debian, Ubuntu &amp; Mint">
+<meta property="og:description" content="Modern, statically linked curl for legacy Debian (7-11), Ubuntu (12.04-20.04), and Linux Mint, with TLS 1.3, HTTP/2, HTTP/3 (QUIC), zstd, brotli, SFTP, async DNS, IDN2, and embedded Mozilla CA roots.">
+<meta property="og:url" content="https://curl-legacy-backports.dont-stop-me-now.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Curl Legacy Backports — Static Curl for Legacy Debian, Ubuntu &amp; Mint">
+<meta name="twitter:description" content="Modern, statically linked curl for legacy Debian (7-11), Ubuntu (12.04-20.04), and Linux Mint, with TLS 1.3, HTTP/2, HTTP/3 (QUIC), zstd, brotli, SFTP, async DNS, IDN2, and embedded Mozilla CA roots.">
+<style>
+:root{--bg:#ffffff;--fg:#1e293b;--muted:#475569;--card:#f8fafc;--border:#e2e8f0;--code-bg:#f1f5f9;--link:#0369a1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--fg:#e2e8f0;--muted:#94a3b8;--card:#1e293b;--border:#334155;--code-bg:#0b1120;--link:#38bdf8}}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;max-width:1120px;margin:2rem auto;padding:0 1rem;line-height:1.55;background:var(--bg);color:var(--fg)}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1{margin-bottom:.25rem;font-size:1.9rem}h2{margin-top:2rem;border-bottom:1px solid var(--border);padding-bottom:.35rem}h3{margin-top:1.25rem}
+.subtitle{margin:0 0 1rem;color:var(--muted);font-size:1.05rem;font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem;margin:1.25rem 0 1.5rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.85rem 1rem}
+.card h3{margin:0 0 .3rem;font-size:1rem}.card p{margin:0;color:var(--muted);font-size:.9rem}
+pre,code{background:var(--code-bg);padding:2px 5px;border-radius:4px;font-size:.88em;border:1px solid var(--border)}
+pre{padding:12px;overflow:auto}pre code{border:none;padding:0}
+.table-wrap{overflow-x:auto;margin-top:.85rem}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card);white-space:nowrap}
+.sha256 code{word-break:break-all;font-size:.8em}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin:1rem 0}
+.chain-step{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem .9rem}
+.chain-step strong{display:block;margin-bottom:.25rem;font-size:.92rem}
+.chain-step span{color:var(--muted);font-size:.85rem}
+footer{font-size:.9rem;color:var(--muted);margin-top:1.75rem}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0 1rem}
+</style></head>
+<body><h1>Curl Legacy Backports</h1>
+<p class="subtitle">Fresh kitties. Just a curl away.</p>
+<p><strong>Run a modern, statically linked curl on legacy Linux with TLS 1.3, HTTP/2, HTTP/3 (QUIC), zstd, brotli, SFTP (<code>libssh2</code>), async DNS (<code>c-ares</code>), IDN2, and embedded Mozilla CA roots — without upgrading <code>OpenSSL</code>, <code>glibc</code>, or the underlying distribution.</strong></p>
+<p>Legacy Debian (7–11), Ubuntu (12.04–20.04), and Linux Mint systems ship outdated Curl and OpenSSL versions that lack modern TLS 1.3, HTTP/2, HTTP/3, and current security fixes. This repository builds Ubuntu 26.04 LTS (<code>resolute</code>) patched <code>curl</code> statically against <code>musl</code>, <code>OpenSSL 3.5</code>, <code>zlib</code>, <code>zstd</code>, <code>brotli</code>, <code>nghttp2</code>, <code>nghttp3</code>, <code>ngtcp2</code>, <code>c-ares</code>, <code>libpsl</code>, <code>libidn2</code>, and <code>libssh2</code> with an <code>x86-64</code> baseline, and packages it into a legacy-compatible <code>.deb</code> that replaces system <code>curl</code>. Available over plain <code>http://</code> and <code>https://</code> with RSA-4096 GPG signing.</p>
+<p><a href="https://github.com/amaxcz/curl-legacy-backports">Source code &amp; documentation on GitHub</a> · Packages hosted on <a href="https://github.com/amaxcz/curl-legacy-backports/tree/gh-pages">GitHub Pages (<code>gh-pages</code>)</a> via Cloudflare</p>
+<div class="cards">
+<div class="card"><h3><a href="#packages">Static musl + OpenSSL 3.5</a></h3><p>Zero runtime <code>glibc</code> or shared library dependencies; strict <code>x86-64</code> baseline for older CPUs.</p></div>
+<div class="card"><h3><a href="#modules">HTTP/2, HTTP/3 &amp; Compression</a></h3><p><code>nghttp2</code>, <code>nghttp3</code> + <code>ngtcp2</code> (QUIC), <code>zstd</code>, <code>brotli</code>, <code>zlib</code>, and WebSockets built in.</p></div>
+<div class="card"><h3><a href="#apt-config">Legacy dpkg &amp; Drop-in</a></h3><p><code>control.tar.gz</code> + <code>data.tar.xz</code> (<code>dpkg &gt;= 1.16</code>); provides and replaces <code>curl</code> at <code>/usr/bin/curl</code>.</p></div>
+<div class="card"><h3><a href="#supported">Embedded + System CA</a></h3><p>Embeds fresh Mozilla CA bundle for legacy systems while preserving client system CA store fallback.</p></div>
+</div>
+<h2>Why Static Backports Instead of Stock Packages?</h2>
+<div class="table-wrap"><table><thead><tr><th>Aspect</th><th>Official Modern Packages</th><th>Curl Legacy Backports</th></tr></thead><tbody>
+<tr><td>Curl &amp; TLS</td><td>Frozen old branch (no TLS 1.3 / HTTP/2 / HTTP/3)</td><td>Current Ubuntu-patched Curl + OpenSSL 3.5 (TLS 1.3, HTTP/2, HTTP/3)</td></tr>
+<tr><td>Older <code>dpkg</code> compatibility</td><td><code>zstd</code> (fails on Debian &le; 11 / Ubuntu &le; 20.04)</td><td><code>control.tar.gz</code> + <code>data.tar.xz</code> (<code>dpkg &gt;= 1.16</code>)</td></tr>
+<tr><td>Runtime dependencies</td><td>Modern <code>glibc</code> &amp; <code>libssl3</code></td><td>Self-contained static <code>musl</code> ELF (no <code>glibc</code> upgrade)</td></tr>
+<tr><td>CA certificates</td><td>Relies on outdated distro CA bundle</td><td>Embedded Mozilla CA bundle + client system CA fallback</td></tr>
+<tr><td>Transport</td><td>Depends on working TLS / modern CA store</td><td>Plain <code>http://</code> (bootstrap-friendly) &amp; <code>https://</code></td></tr>
+</tbody></table></div>
+<h2 id="supported">Supported Systems</h2>
+<p>Architecture: <code>amd64</code> (<code>-march=x86-64 -mtune=generic</code>) across Debian, Ubuntu LTS, and corresponding Linux Mint releases:</p>
+<div class="table-wrap"><table><thead><tr><th>Debian</th><th>Ubuntu LTS</th><th>Baseline</th></tr></thead><tbody>
+<tr><td>7 Wheezy</td><td>12.04 Precise</td><td>Linux 3.2, glibc 2.13/2.15, dpkg 1.16</td></tr>
+<tr><td>8 Jessie</td><td>14.04 Trusty</td><td>Linux 3.16/3.13, glibc 2.19, dpkg 1.17</td></tr>
+<tr><td>9 Stretch</td><td>16.04 Xenial</td><td>Linux 4.9/4.4, glibc 2.23/2.24</td></tr>
+<tr><td>10 Buster</td><td>18.04 Bionic</td><td>Linux 4.19/4.15, glibc 2.27/2.28</td></tr>
+<tr><td>11 Bullseye</td><td>20.04 Focal</td><td>Linux 5.10/5.4, glibc 2.31</td></tr>
+</tbody></table></div>
+<h2 id="apt-config">APT Configuration</h2>
+<h3>Option 1 — Plain HTTP (Debian 7, Ubuntu 12.04, outdated CA stores)</h3>
+<p>Use plain HTTP when your system's current CA bundle or legacy GnuTLS cannot verify modern HTTPS endpoints yet. Package authenticity is still verified by the RSA-4096 GPG signature and pinned SHA-256 key checksum (verify the checksum independently against <a href="https://github.com/amaxcz/curl-legacy-backports">GitHub over HTTPS</a> if downloading the key over HTTP).</p>
+<pre>TEMP_KEYRING=$(mktemp) &amp;&amp; \
+wget -qO &quot;$TEMP_KEYRING&quot; \
+  http://curl-legacy-backports.dont-stop-me-now.com/key.gpg \
+  &amp;&amp; echo &quot;f48f48984ec7baafb4ca0156c9fe9f9b800e7ede809ec72acb6d19d3e33ebd02  $TEMP_KEYRING&quot; \
+    | sha256sum -c - \
+  &amp;&amp; install -m 0644 &quot;$TEMP_KEYRING&quot; \
+    /etc/apt/trusted.gpg.d/dont-stop-me-now-archive-keyring.gpg \
+  &amp;&amp; echo &quot;deb http://curl-legacy-backports.dont-stop-me-now.com legacy main&quot; \
+    &gt; /etc/apt/sources.list.d/curl-legacy-backports.list \
+  &amp;&amp; apt-get update \
+  &amp;&amp; apt-get install curl-legacy-static; \
+rm -f &quot;$TEMP_KEYRING&quot;</pre>
+<h3>Option 2 — HTTPS with <code>signed-by</code> (Debian 9+, Ubuntu 16.04+)</h3>
+<p>Use HTTPS with scoped keyring verification on systems that already support TLS 1.2+ and <code>signed-by=</code>:</p>
+<pre>TEMP_KEYRING=$(mktemp) &amp;&amp; \
+curl -fsSL -o &quot;$TEMP_KEYRING&quot; \
+  https://curl-legacy-backports.dont-stop-me-now.com/key.gpg \
+  &amp;&amp; echo &quot;f48f48984ec7baafb4ca0156c9fe9f9b800e7ede809ec72acb6d19d3e33ebd02  $TEMP_KEYRING&quot; \
+    | sha256sum -c - \
+  &amp;&amp; install -d -m 0755 /etc/apt/keyrings \
+  &amp;&amp; install -m 0644 &quot;$TEMP_KEYRING&quot; \
+    /etc/apt/keyrings/dont-stop-me-now-archive-keyring.gpg \
+  &amp;&amp; echo &quot;deb [signed-by=/etc/apt/keyrings/dont-stop-me-now-archive-keyring.gpg] https://curl-legacy-backports.dont-stop-me-now.com legacy main&quot; \
+    &gt; /etc/apt/sources.list.d/curl-legacy-backports.list \
+  &amp;&amp; apt-get update \
+  &amp;&amp; apt-get install curl-legacy-static; \
+rm -f &quot;$TEMP_KEYRING&quot;</pre>
+<p>Public keys: <a href="key.asc"><code>key.asc</code></a> (ASCII-armored) · <a href="key.gpg"><code>key.gpg</code></a> (binary keyring for <code>/etc/apt/keyrings/</code> or <code>/etc/apt/trusted.gpg.d/</code>)</p>
+<ul><li><strong>OpenPGP Fingerprint:</strong> <code>8DDA A69F DE6C 2B8A 76D1 EEBC 6C97 03C9 87E8 BE47</code></li><li><strong>SHA-256 (<code>key.gpg</code>):</strong> <code>f48f48984ec7baafb4ca0156c9fe9f9b800e7ede809ec72acb6d19d3e33ebd02</code></li><li><strong>SHA-256 (<code>key.asc</code>):</strong> <code>d7f3f0da42ddedc9c8b162523a2f893e838877f5a7d138b191c867c39dee47a5</code></li></ul>
+<h2 id="packages">Published Packages</h2>
+<p>Repository updated: <code>2026-12-11 08:14 UTC</code> (2 package(s))</p>
+<div class="table-wrap"><table><thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>Size</th><th>File</th><th>SHA-256</th></tr></thead>
+<tbody><tr><td><code>curl-legacy-static</code></td><td><code>8.18.0-1~amaxcz.20261211.0813</code></td><td><code>amd64</code></td><td>3.13 MiB</td><td><a href="pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261211.0813_amd64.deb"><code>curl-legacy-static_8.18.0-1~amaxcz.20261211.0813_amd64.deb</code></a></td><td class="sha256"><code>54d048c0c21cec94226ccbda461f6c93f5a117120cb06a9781180682937e6842</code></td></tr><tr><td><code>curl-legacy-static</code></td><td><code>8.18.0-1~amaxcz.20261210.1015</code></td><td><code>amd64</code></td><td>3.13 MiB</td><td><a href="pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261210.1015_amd64.deb"><code>curl-legacy-static_8.18.0-1~amaxcz.20261210.1015_amd64.deb</code></a></td><td class="sha256"><code>c1599efff68c0d2636cf4d8fe456f6bc3b9b0bbfea25a10bd24bdc4bbc66aed3</code></td></tr></tbody></table></div>
+<h2 id="modules">Built-in Libraries &amp; Protocols</h2>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Included</th></tr></thead><tbody>
+<tr><td><strong>TLS &amp; HTTP</strong></td><td><code>OpenSSL 3.5</code> (TLS 1.3), <code>nghttp2</code> (HTTP/2), <code>nghttp3</code> + <code>ngtcp2</code> (HTTP/3 QUIC), WebSockets</td></tr>
+<tr><td><strong>Compression</strong></td><td><code>zlib</code> (gzip/deflate), <code>zstd</code>, <code>brotli</code></td></tr>
+<tr><td><strong>DNS &amp; Domains</strong></td><td><code>c-ares</code> (async DNS), <code>libpsl</code>, <code>libidn2</code> + <code>libunistring</code> (IDN)</td></tr>
+<tr><td><strong>Transfer</strong></td><td><code>libssh2</code> (SFTP/SCP), HTTP/HTTPS, FTP/FTPS, TFTP</td></tr>
+</tbody></table></div>
+<h2>Verify Your Installation</h2>
+<pre>apt-cache policy curl-legacy-static
+curl --version
+ldd /usr/bin/curl || true
+curl -I https://example.com</pre>
+<h2>Automatic Updates (<code>unattended-upgrades</code>)</h2>
+<p>To pull updated Curl builds automatically, add <code>/etc/apt/apt.conf.d/55unattended-upgrades-curl-legacy</code>:</p>
+<pre>Unattended-Upgrade::Origins-Pattern {
+    &quot;origin=curl-legacy-backports,archive=legacy&quot;;
+};</pre>
+<h2 id="security">Security &amp; Upstream Verification</h2>
+<p>All sources (<code>curl</code>, <code>musl</code>, <code>OpenSSL</code>, <code>zlib</code>, <code>zstd</code>, <code>brotli</code>, <code>nghttp2</code>, <code>nghttp3</code>, <code>ngtcp2</code>, <code>c-ares</code>, <code>libpsl</code>, <code>libidn2</code>, <code>libssh2</code>) are fetched from Ubuntu 26.04 LTS (<code>resolute</code>) via GPG-authenticated <code>apt-get source</code> and extracted with Ubuntu security patches applied; the Mozilla CA bundle is verified against its pinned SHA-256 checksum in <code>sources.lock</code>. The APT repository is signed with an RSA-4096 key.</p>
+<hr>
+<footer><p>More projects: <a href="https://dont-stop-me-now.com/">dont-stop-me-now.com</a> · Project: <a href="https://github.com/amaxcz/curl-legacy-backports">https://github.com/amaxcz/curl-legacy-backports</a> · &copy; 2026 <a href="https://github.com/amaxcz">Aleksey Maximov</a>. Packaging tools: MIT License.</p>
+<p>Built from Ubuntu 26.04 LTS (<code>resolute</code>) patched sources (<code>curl</code>, <code>musl</code>, <code>OpenSSL</code>, <code>zlib</code>, <code>zstd</code>, <code>brotli</code>, <code>nghttp2</code>, <code>nghttp3</code>, <code>ngtcp2</code>, <code>c-ares</code>, <code>libpsl</code>, <code>libidn2</code>, <code>libssh2</code>). Provided as-is without warranty.</p></footer>
+</body></html>
