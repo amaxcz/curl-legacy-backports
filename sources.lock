@@ -17,7 +17,7 @@ pocket = "resolute-security/main"
 
 [ubuntu_sources.zstd]
 package = "libzstd"
-version = "1.5.7+dfsg-3"
+version = "1.5.7+dfsg-3ubuntu0.1"
 pocket = "resolute"
 
 [ubuntu_sources.brotli]
