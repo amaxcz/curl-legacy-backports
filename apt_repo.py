@@ -272,43 +272,67 @@ def _render_index_html(
     key_fp = key_meta.get("fingerprint", "")
 
     keyring_name = "dont-stop-me-now-archive-keyring.gpg"
-    key_check_http = (
-        f'  && echo "{key_gpg_sha}  $TEMP_KEYRING" \\\n'
-        f"    | sha256sum -c - \\\n"
-        if key_gpg_sha
-        else ""
-    )
-    http_cmd = (
-        "TEMP_KEYRING=$(mktemp) && \\\n"
-        f'wget -qO "$TEMP_KEYRING" \\\n'
-        f"  {http_url}/key.gpg \\\n"
-        f'{key_check_http}  && install -m 0644 "$TEMP_KEYRING" \\\n'
-        f"    /etc/apt/trusted.gpg.d/{keyring_name} \\\n"
-        f'  && echo "deb {http_url} {apt.suite} {apt.component}" \\\n'
-        f"    > /etc/apt/sources.list.d/{apt.origin}.list \\\n"
-        "  && apt-get update \\\n"
-        "  && apt-get install curl-legacy-static; \\\n"
-        'rm -f "$TEMP_KEYRING"'
-    )
 
-    key_check_https = (
-        f'  && echo "{key_gpg_sha}  $TEMP_KEYRING" \\\n'
-        f"    | sha256sum -c - \\\n"
-        if key_gpg_sha
-        else ""
+    def _build_install_cmd(
+        *,
+        repo_url: str,
+        key_path: str,
+        fetch_cmd: str,
+        source_line: str,
+        create_keyrings_dir: bool,
+    ) -> str:
+        mkdir_line = '    install -d -m 0755 /etc/apt/keyrings && \\\n' if create_keyrings_dir else ""
+        if key_gpg_sha:
+            key_block = (
+                "(\n"
+                f'  KEY_SHA256="{key_gpg_sha}"\n'
+                f'  KEY_PATH="{key_path}"\n'
+                '  [ -r "$KEY_PATH" ] && echo "$KEY_SHA256  $KEY_PATH" | sha256sum -c - >/dev/null 2>&1 || {\n'
+                '    TEMP_KEYRING=$(mktemp) && \\\n'
+                f'    {fetch_cmd} "$TEMP_KEYRING" {repo_url}/key.gpg && \\\n'
+                '    echo "$KEY_SHA256  $TEMP_KEYRING" | sha256sum -c - && \\\n'
+                f"{mkdir_line}"
+                '    install -m 0644 "$TEMP_KEYRING" "$KEY_PATH"\n'
+                '    rc=$?; rm -f "$TEMP_KEYRING"; [ "$rc" -eq 0 ]\n'
+                "  }\n"
+                ") && \\\n"
+            )
+        else:
+            key_block = (
+                "(\n"
+                f'  KEY_PATH="{key_path}"\n'
+                '  [ -r "$KEY_PATH" ] || {\n'
+                '    TEMP_KEYRING=$(mktemp) && \\\n'
+                f'    {fetch_cmd} "$TEMP_KEYRING" {repo_url}/key.gpg && \\\n'
+                f"{mkdir_line}"
+                '    install -m 0644 "$TEMP_KEYRING" "$KEY_PATH"\n'
+                '    rc=$?; rm -f "$TEMP_KEYRING"; [ "$rc" -eq 0 ]\n'
+                "  }\n"
+                ") && \\\n"
+            )
+        return (
+            f"{key_block}"
+            f'echo "{source_line}" \\\n'
+            f"  > /etc/apt/sources.list.d/{apt.origin}.list && \\\n"
+            "apt-get update && \\\n"
+            "apt-get install curl-legacy-static"
+        )
+
+    https_keyring = f"/etc/apt/keyrings/{keyring_name}"
+    https_cmd = _build_install_cmd(
+        repo_url=https_url,
+        key_path=https_keyring,
+        fetch_cmd="curl -fsSL -o",
+        source_line=f"deb [signed-by={https_keyring}] {https_url} {apt.suite} {apt.component}",
+        create_keyrings_dir=True,
     )
-    https_cmd = (
-        "TEMP_KEYRING=$(mktemp) && \\\n"
-        f'curl -fsSL -o "$TEMP_KEYRING" \\\n'
-        f"  {https_url}/key.gpg \\\n"
-        f"{key_check_https}  && install -d -m 0755 /etc/apt/keyrings \\\n"
-        f'  && install -m 0644 "$TEMP_KEYRING" \\\n'
-        f"    /etc/apt/keyrings/{keyring_name} \\\n"
-        f'  && echo "deb [signed-by=/etc/apt/keyrings/{keyring_name}] {https_url} {apt.suite} {apt.component}" \\\n'
-        f"    > /etc/apt/sources.list.d/{apt.origin}.list \\\n"
-        "  && apt-get update \\\n"
-        "  && apt-get install curl-legacy-static; \\\n"
-        'rm -f "$TEMP_KEYRING"'
+    http_keyring = f"/etc/apt/trusted.gpg.d/{keyring_name}"
+    http_cmd = _build_install_cmd(
+        repo_url=http_url,
+        key_path=http_keyring,
+        fetch_cmd="wget -qO",
+        source_line=f"deb {http_url} {apt.suite} {apt.component}",
+        create_keyrings_dir=False,
     )
 
     key_meta_lines = []
@@ -476,14 +500,14 @@ def _render_index_html(
         "<tr><td>11 Bullseye</td><td>20.04 Focal</td><td>Linux 5.10/5.4, glibc 2.31</td></tr>\n"
         "</tbody></table></div>\n"
         '<h2 id="apt-config">APT Configuration</h2>\n'
-        "<h3>Option 1 — Plain HTTP (Debian 7, Ubuntu 12.04, outdated CA stores)</h3>\n"
+        "<h3>Option 1 — HTTPS with <code>signed-by</code> (Debian 9+, Ubuntu 16.04+)</h3>\n"
+        "<p>Use HTTPS with scoped keyring verification on systems that already support TLS 1.2+ and <code>signed-by=</code>:</p>\n"
+        f"<pre>{html.escape(https_cmd)}</pre>\n"
+        "<h3>Option 2 — Plain HTTP (Debian 7, Ubuntu 12.04, outdated CA stores)</h3>\n"
         "<p>Use plain HTTP when your system's current CA bundle or legacy GnuTLS cannot verify modern HTTPS endpoints yet. "
         "Package authenticity is still verified by the RSA-4096 GPG signature and pinned SHA-256 key checksum "
         f'(verify the checksum independently against <a href="{homepage}">GitHub over HTTPS</a> if downloading the key over HTTP).</p>\n'
         f"<pre>{html.escape(http_cmd)}</pre>\n"
-        "<h3>Option 2 — HTTPS with <code>signed-by</code> (Debian 9+, Ubuntu 16.04+)</h3>\n"
-        "<p>Use HTTPS with scoped keyring verification on systems that already support TLS 1.2+ and <code>signed-by=</code>:</p>\n"
-        f"<pre>{html.escape(https_cmd)}</pre>\n"
         f"{key_links_html}"
         '<h2 id="packages">Published Packages</h2>\n'
         f"<p>Repository updated: <code>{now_utc_str}</code> ({len(packages)} package(s))</p>\n"
