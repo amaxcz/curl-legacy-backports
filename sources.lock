@@ -72,7 +72,7 @@ pocket = "resolute"
 
 [ubuntu_sources.curl]
 package = "curl"
-version = "8.18.0-1ubuntu2.8"
+version = "8.18.0-1ubuntu2.9"
 pocket = "resolute"
 
 [fortify_headers]
