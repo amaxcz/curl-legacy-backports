@@ -1,0 +1,47 @@
+Package: curl-legacy-static
+Version: 8.18.0-1~amaxcz.20261218.2041
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 9207
+Recommends: ca-certificates
+Conflicts: curl
+Replaces: curl
+Provides: curl
+Section: web
+Priority: optional
+Homepage: https://github.com/amaxcz/curl-legacy-backports
+Description: Static Curl CLI for legacy Debian/Ubuntu
+ Current Ubuntu-patched Curl statically linked against musl, OpenSSL 3.5,
+ zlib, zstd, brotli, nghttp2 (HTTP/2), nghttp3 + ngtcp2 (HTTP/3),
+ c-ares, libpsl, libidn2, and libssh2 (SFTP), with embedded Mozilla CA
+ bundle and fallback to system CA certificates. Replaces system curl
+ without upgrading glibc or OpenSSL.
+Filename: pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261218.2041_amd64.deb
+Size: 3282898
+MD5sum: 4c90fbdbc55896bc04d6d83c74c56a99
+SHA1: 0898e107d3bd516b2884431a8a596cc5a275c1fd
+SHA256: fbe294fda709f3b7c72c69f06346bc4fc25809e76ad14bc072a580a6fe19fdc1
+
+Package: curl-legacy-static
+Version: 8.18.0-1~amaxcz.20261218.1045
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 9207
+Recommends: ca-certificates
+Conflicts: curl
+Replaces: curl
+Provides: curl
+Section: web
+Priority: optional
+Homepage: https://github.com/amaxcz/curl-legacy-backports
+Description: Static Curl CLI for legacy Debian/Ubuntu
+ Current Ubuntu-patched Curl statically linked against musl, OpenSSL 3.5,
+ zlib, zstd, brotli, nghttp2 (HTTP/2), nghttp3 + ngtcp2 (HTTP/3),
+ c-ares, libpsl, libidn2, and libssh2 (SFTP), with embedded Mozilla CA
+ bundle and fallback to system CA certificates. Replaces system curl
+ without upgrading glibc or OpenSSL.
+Filename: pool/main/c/curl-legacy-static/curl-legacy-static_8.18.0-1~amaxcz.20261218.1045_amd64.deb
+Size: 3282544
+MD5sum: a52ba08d09824914b2dcfe5ff53d5b46
+SHA1: 37af88db1ac4dbe87f8b04d937eff58a87d7826d
+SHA256: ca2a42c6c28485cdb40edb36eb6667b4108ac00ee819525acc3cfb4042843faa

@@ -1,0 +1,5 @@
+Origin: curl-legacy-backports
+Label: Curl Legacy Backports
+Archive: legacy
+Component: main
+Architecture: amd64
